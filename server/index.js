@@ -150,7 +150,7 @@ app.post('/api/matches/casual', async (req, res) => {
     const config = DIFFICULTY_CONFIG[difficulty];
     const ships = placeShips(config.gridSize, config.ships);
     const now = new Date().toISOString();
-    const userId = req.isAuthenticated() ? req.user.id : null;
+    const userId = null;    // Casual matches are reserved for anonymous users: a logged-in user plays tournaments, not casual matches.
 
     const matchId = await createMatch(userId, null, difficulty, config.gridSize, config.torpedoes, now);
 
