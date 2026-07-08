@@ -123,17 +123,6 @@ export const updateMatchAfterShot = (matchId, torpedoesLeft, status, endedAt) =>
   });
 };
 
-// how many matches of a tournament are still ongoing (0 = tournament finished)
-export const countOngoingMatchesInTournament = (tournamentId) => {
-  return new Promise((resolve, reject) => {
-    const sql = `SELECT COUNT(*) as count FROM matches WHERE tournamentId = ? AND status = 'ongoing'`;
-    db.get(sql, [tournamentId], (err, row) => {
-      if (err) reject(err);
-      else resolve(row.count);
-    });
-  });
-};
-
 // the match id a user already has in a tournament, if any
 export const getUserMatchInTournament = (tournamentId, userId) => {
   return new Promise((resolve, reject) => {

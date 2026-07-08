@@ -8,7 +8,6 @@ import { Strategy as LocalStrategy } from 'passport-local';
 import {
   getUser, getAllUsers, getStatsRows,
   getUserMatches, getMatchById, createMatch, updateMatchAfterShot,
-  countOngoingMatchesInTournament,
   getUserMatchInTournament, getFirstMatchIdOfTournament,
   createShip, getShipsByMatch, updateShipHit,
   getShotsByMatch, createShot, countUnsunkShips,
@@ -203,11 +202,6 @@ app.post('/api/tournaments/:code/join', isLoggedIn, async (req, res) => {
     const tournament = await getTournamentByCode(req.params.code);
     if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
 
-    const ongoing = await countOngoingMatchesInTournament(tournament.id);
-    if (ongoing === 0) {
-      return res.status(409).json({ error: 'Tournament already finished' });
-    }
-
     const existing = await getUserMatchInTournament(tournament.id, req.user.id);
     if (existing) return res.status(409).json({ error: 'Already joined this tournament' });
 
@@ -252,8 +246,6 @@ app.get('/api/matches/:matchId', verifyMatch, async (req, res) => {
     const shots = await getShotsByMatch(match.id);
     const ships = await getShipsByMatch(match.id);
 
-    let revealShips = false;
-    let tournamentFinished = null;
     let tournamentCode = null;
 
     if (match.tournamentId) {
@@ -261,21 +253,13 @@ app.get('/api/matches/:matchId', verifyMatch, async (req, res) => {
       tournamentCode = tournament ? tournament.code : null;
     }
 
-    if (match.status !== 'ongoing') {
-      if (!match.tournamentId) {
-        revealShips = true;
-      } else {
-        const ongoing = await countOngoingMatchesInTournament(match.tournamentId);
-        tournamentFinished = ongoing === 0;
-        revealShips = tournamentFinished;
-      }
-    }
+    const revealShips = match.status !== 'ongoing';   // Ships are revealed as soon as each player finish their own match.
 
     const response = {
       matchId: match.id, difficulty: match.difficulty, gridSize: match.gridSize,
       torpedoes: match.torpedoes, torpedoesLeft: match.torpedoesLeft,
       status: match.status, shipSizes: ships.map(s => s.size), shots,
-      tournamentCode, tournamentFinished
+      tournamentCode
     };
     if (revealShips) {
       response.ships = ships.map(s => ({
