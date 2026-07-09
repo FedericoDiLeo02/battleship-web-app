@@ -3,15 +3,13 @@
 
 ## React Client Application Routes
 
-- Route `/`: Home page. Shows buttons to start a casual match (easy/intermediate/hard) and a link to the global statistics. If the user is authenticated, it also shows access to tournaments and their own match history.
+- Route `/`: Home page. For anonymous users it shows buttons to start a casual match (easy/intermediate/hard). For authenticated users it shows, instead, the tournament panel (create a tournament with the difficulty buttons easy/intermediate/hard, or join an existing one by entering its code) and their own match history. Both cases show a link to the global statistics.
 
 - Route `/login`: Login page. Contains the form to enter username and password.
 
 - Route `/match/:matchId`: Ongoing match page. Shows the interactive NxN grid to fire shots at, the number of remaining torpedoes, and (if the match is part of a tournament) its code. When the match ends, it automatically redirects to the result page.
 
-- Route `/match/:matchId/result`: End-of-match page. Shows the outcome (win/loss) and the grid with the ship placement. If the match is part of a tournament not yet finished by all participants, it keeps waiting (polling) until the ships can be revealed.
-
-- Route `/tournament`: Tournaments page, accessible only to authenticated users. Allows creating a new tournament by choosing the difficulty, or joining an existing tournament by entering its code.
+- Route `/match/:matchId/result`: End-of-match page. Shows the outcome (win/loss) and the grid with the revealed ship placement (shown as soon as the match is over, for both casual and tournament matches).
 
 - Route `/stats`: Statistics page. Shows, for each registered user, the number of matches played/won/lost and the win percentage for each difficulty.
 
@@ -64,7 +62,7 @@
     - `500 Internal Server Error`
 
 - POST `/api/matches/casual`
-  - description: creates a new casual match, placing the ships randomly according to the chosen difficulty. Accessible without authentication: an anonymous match is not saved, while a match created by a logged-in user is saved in their history and statistics.
+  - description: creates a new casual match, placing the ships randomly according to the chosen difficulty. Casual matches are reserved for anonymous (non-logged-in) users and are never saved: a registered user plays tournaments instead.
   - body request: `{ "difficulty": "easy" }`
   - body response: `{ "matchId": 1, "gridSize": 8, "shipSizes": [2,3,3,4,5], "torpedoes": 40 }`
   - **Success**: `201 Created`
@@ -92,14 +90,14 @@
   - **Error**:
     - `401 Unauthorized` – user not authenticated
     - `404 Not Found` – tournament not found
-    - `409 Conflict` – tournament already finished, or the user already has a match in this tournament
+    - `409 Conflict` – the user already has a match in this tournament
     - `500 Internal Server Error`
 
 - GET `/api/matches/:matchId`
-  - description: returns the state of a match (shots fired, torpedoes left, outcome). The ship placement is included only when it's safe to reveal it: immediately for finished casual matches, only once the whole tournament is finished for tournament matches.
+  - description: returns the state of a match (shots fired, torpedoes left, outcome). The ship placement is included only once the match is over (won/lost), for both casual and tournament matches, and is never sent while the match is ongoing.
   - authentication: required only if the match belongs to a registered user
   - request parameters: `:matchId`
-  - body response: `{ "matchId", "difficulty", "gridSize", "torpedoes", "torpedoesLeft", "status", "shipSizes", "shots": [...], "tournamentCode", "tournamentFinished", "ships": [...] }` (`tournamentCode` is `null` for non-tournament matches)
+  - body response: `{ "matchId", "difficulty", "gridSize", "torpedoes", "torpedoesLeft", "status", "shipSizes", "shots": [...], "tournamentCode", "ships": [...] }` (`tournamentCode` is `null` for non-tournament matches; `ships` is present only when the match is over)
   - **Success**: `200 OK`
   - **Error**:
     - `403 Forbidden` – the match belongs to another user
@@ -130,12 +128,11 @@
 ## Main React Components
 
 - `App.jsx`: root component. Manages the authenticated user's state, session restoration on startup, login/logout handlers, and the application's routes, passing `user`/`onLogin`/`onLogout` as props to child components.
-- `NavBar.jsx`: navigation bar. Shows links to Home/Statistics/Tournaments and the login/logout button depending on the user's state.
-- `HomePage.jsx`: buttons to start a casual match, access to tournaments (if authenticated), and history of the user's own matches.
+- `NavBar.jsx`: navigation bar. Shows links to Home/Statistics, a "How to Play" popover with the game rules, and the login/logout button depending on the user's state.
+- `HomePage.jsx`: for anonymous users, buttons to start a casual match; for authenticated users, the tournament panel (create by difficulty / join by code) and the history of the user's own matches.
 - `LoginPage.jsx`: login form with error handling.
 - `MatchPage.jsx`: interactive NxN grid to fire shots at, real-time state updates, and automatic redirect to the result page at the end of the match.
-- `ResultPage.jsx`: grid with revealed ships and match outcome; polls if the tournament hasn't been finished yet by all participants.
-- `TournamentPage.jsx`: creation of a new tournament or joining an existing one via code.
+- `ResultPage.jsx`: grid with the revealed ships and the match outcome.
 - `StatsPage.jsx`: table of global statistics for all users.
 - `NotFoundPage.jsx`: page shown for invalid routes (404).
 - `ErrorAlert.jsx`, `LoadingSpinner.jsx`: reusable components for errors and loading states.
@@ -143,13 +140,12 @@
 
 ## Screenshot
 
-![Screenshot](./screen/screenHomePage1.png)
-![Screenshot](./screen/screenHomePage2.png)
-![Screenshot](./screen/screenLoginPage.png)
-![Screenshot](./screen/screenStatsPage.png)
-![Screenshot](./screen/screenMatchPage.png)
-![Screenshot](./screen/screenResultPage.png)
-![Screenshot](./screen/screenTournamentPage.png)
+![Home page](./screen/screenHomePageAnonymous.png)
+![Login page](./screen/screenLoginPage.png)
+![Home page](./screen/screenHomePageLoggedIn.png)
+![Match page](./screen/screenMatchPage.png)
+![Result page](./screen/screenResultPage.png)
+![Stats page](./screen/screenStatsPage.png)
 
 ## Users Credentials
 
