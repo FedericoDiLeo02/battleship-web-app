@@ -4,7 +4,6 @@ import HomePage from './components/HomePage.jsx';
 import LoginPage from './components/LoginPage.jsx';
 import MatchPage from './components/MatchPage.jsx';
 import ResultPage from './components/ResultPage.jsx';
-import TournamentPage from './components/TournamentPage.jsx';
 import StatsPage from './components/StatsPage.jsx';
 import NotFoundPage from './components/NotFoundPage.jsx';
 import NavBar from './components/NavBar.jsx';
@@ -43,7 +42,6 @@ function App() {
         <Route path="/login"                 element={<LoginPage onLogin={handleLogin} />} />
         <Route path="/match/:matchId"        element={<MatchPage />} />
         <Route path="/match/:matchId/result" element={<ResultPage />} />
-        <Route path="/tournament"            element={<TournamentPage user={user} />} />
         <Route path="/stats"                 element={<StatsPage />} />
         <Route path="*"                      element={<NotFoundPage />} />
       </Routes>

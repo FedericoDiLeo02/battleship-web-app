@@ -11,7 +11,6 @@ function NavBar({ user, onLogout }) {
           <Nav className="me-auto">
             <Nav.Link as={Link} to="/">Home</Nav.Link>
             <Nav.Link as={Link} to="/stats">Statistics</Nav.Link>
-            {user && <Nav.Link as={Link} to="/tournament">Tournaments</Nav.Link>}
           </Nav>
           <Nav>
             {user ? (
