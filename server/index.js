@@ -8,6 +8,7 @@ import { Strategy as LocalStrategy } from 'passport-local';
 import {
   getUser, getAllUsers, getStatsRows,
   getUserMatches, getMatchById, createMatch, updateMatchAfterShot,
+  deleteMatch, deleteAnonymousMatches,
   getUserMatchInTournament, getFirstMatchIdOfTournament,
   createShip, getShipsByMatch, updateShipHit,
   getShotsByMatch, createShot, countUnsunkShips,
@@ -332,7 +333,24 @@ app.post('/api/matches/:matchId/shots', verifyMatch, async (req, res) => {
   }
 });
 
+// DELETE /api/matches/:matchId (delete a casual match)
+app.delete('/api/matches/:matchId', verifyMatch, async (req, res) => {
+  if (req.match.userId !== null)
+    return res.status(403).json({ error: 'Only casual matches can be deleted' });
+  try {
+    await deleteMatch(req.match.id);
+    res.status(204).end();
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // activate the server
-app.listen(port, () => {
+app.listen(port, async () => {
+  try {
+    await deleteAnonymousMatches();
+  } catch (err) {
+    console.error('Failed to clean up anonymous matches:', err.message);
+  }
   console.log(`Server listening at http://localhost:${port}`);
 });

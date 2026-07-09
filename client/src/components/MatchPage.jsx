@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Alert, Badge } from 'react-bootstrap';
 import LoadingSpinner from './LoadingSpinner.jsx';
@@ -26,6 +26,17 @@ function MatchPage() {
     API.getMatch(matchId)
       .then(setMatch)
       .catch(() => setError('Match not found'));
+  }, [matchId]);
+
+  const matchRef = useRef(match);
+  matchRef.current = match;
+
+  useEffect(() => {
+    return () => {
+      const m = matchRef.current;
+      if (m && m.status === 'ongoing' && !m.tournamentCode)
+        API.deleteMatch(matchId).catch(() => {});
+    };
   }, [matchId]);
 
   const handleShot = async (row, col) => {

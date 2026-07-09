@@ -79,7 +79,7 @@ export const getStatsRows = () => {
 
 /** MATCHES **/
 
-// match history of a given user
+// match history of a given user, each row carrying its tournament code
 export const getUserMatches = (userId) => {
   return new Promise((resolve, reject) => {
     const sql = `SELECT m.*, t.code AS tournamentCode
@@ -125,6 +125,34 @@ export const updateMatchAfterShot = (matchId, torpedoesLeft, status, endedAt) =>
     db.run(sql, [torpedoesLeft, status, endedAt, matchId], function (err) {
       if (err) reject(err);
       else resolve(this.changes);
+    });
+  });
+};
+
+// delete a match, its ships and its shots.
+export const deleteMatch = (matchId) => {
+  return new Promise((resolve, reject) => {
+    db.serialize(() => {
+      db.run('DELETE FROM shots WHERE matchId = ?', [matchId]);
+      db.run('DELETE FROM ships WHERE matchId = ?', [matchId]);
+      db.run('DELETE FROM matches WHERE id = ?', [matchId], function (err) {
+        if (err) reject(err);
+        else resolve(this.changes);
+      });
+    });
+  });
+};
+
+// delete every casual match abandoned by closing the browser.
+export const deleteAnonymousMatches = () => {
+  return new Promise((resolve, reject) => {
+    db.serialize(() => {
+      db.run('DELETE FROM shots WHERE matchId IN (SELECT id FROM matches WHERE userId IS NULL)');
+      db.run('DELETE FROM ships WHERE matchId IN (SELECT id FROM matches WHERE userId IS NULL)');
+      db.run('DELETE FROM matches WHERE userId IS NULL', function (err) {
+        if (err) reject(err);
+        else resolve(this.changes);
+      });
     });
   });
 };

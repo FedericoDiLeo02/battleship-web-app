@@ -104,6 +104,17 @@ const shootMatch = async (matchId, row, col) => {
   }
 };
 
+// Function to delete a casual match
+const deleteMatch = async (matchId) => {
+  const response = await fetch(`${SERVER_URL}/api/matches/${matchId}`, {
+    method: 'DELETE',
+    credentials: 'include'
+  });
+  
+  if (!response.ok && response.status !== 404)
+    await throwApiError(response, 'Error deleting match');
+};
+
 // TOURNAMENTS
 
 // Function to create a new tournament and its first match
@@ -159,7 +170,7 @@ const getStats = async () => {
 
 const API = {
   doLogin, doLogout, checkSession,
-  getUserMatches, createCasualMatch, getMatch, shootMatch,
+  getUserMatches, createCasualMatch, getMatch, shootMatch, deleteMatch,
   createTournament, joinTournament,
   getStats
 };

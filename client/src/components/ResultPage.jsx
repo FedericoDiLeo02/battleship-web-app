@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Container, Alert, Badge, Button } from 'react-bootstrap';
 import LoadingSpinner from './LoadingSpinner.jsx';
@@ -24,6 +24,18 @@ function ResultPage() {
       })
       .catch(() => setError('Match not found'));
   }, [matchId, navigate]);
+
+  // Keep the latest match available to the unmount cleanup below.
+  const matchRef = useRef(match);
+  matchRef.current = match;
+
+  useEffect(() => {
+    return () => {
+      const m = matchRef.current;
+      if (m && m.status !== 'ongoing' && !m.tournamentCode)
+        API.deleteMatch(matchId).catch(() => {});
+    };
+  }, [matchId]);
 
   const getCellContent = (row, col) => {
     const shot = match?.shots.find(s => s.row === row && s.col === col);
