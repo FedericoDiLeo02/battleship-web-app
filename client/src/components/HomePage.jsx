@@ -113,7 +113,7 @@ function HomePage({ user }) {
           <Table striped hover responsive className="mt-2">
             <thead>
               <tr>
-                <th>#</th>
+                <th>Tournament</th>
                 <th>Difficulty</th>
                 <th>Status</th>
                 <th>Torpedoes left</th>
@@ -124,7 +124,7 @@ function HomePage({ user }) {
             <tbody>
               {matches.map(m => (
                 <tr key={m.id}>
-                  <td>{m.id}</td>
+                  <td>{m.tournamentCode}</td>
                   <td className="text-capitalize">{m.difficulty}</td>
                   <td>
                     <Badge bg={m.status === 'won' ? 'success' : m.status === 'lost' ? 'danger' : 'warning'}>

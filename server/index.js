@@ -122,7 +122,7 @@ app.get('/api/matches', isLoggedIn, async (req, res) => {
     const matches = await getUserMatches(req.user.id);
 
     res.json(matches.map(m => ({
-      id: m.id, difficulty: m.difficulty, gridSize: m.gridSize,
+      id: m.id, tournamentCode: m.tournamentCode, difficulty: m.difficulty, gridSize: m.gridSize,
       torpedoes: m.torpedoes, torpedoesLeft: m.torpedoesLeft,
       status: m.status, startedAt: m.startedAt, endedAt: m.endedAt
     })));

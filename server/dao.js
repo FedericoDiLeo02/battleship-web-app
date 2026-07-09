@@ -82,10 +82,16 @@ export const getStatsRows = () => {
 // match history of a given user
 export const getUserMatches = (userId) => {
   return new Promise((resolve, reject) => {
-    const sql = 'SELECT * FROM matches WHERE userId = ? ORDER BY startedAt DESC';
+    const sql = `SELECT m.*, t.code AS tournamentCode
+                 FROM matches m LEFT JOIN tournaments t ON m.tournamentId = t.id
+                 WHERE m.userId = ? ORDER BY m.startedAt DESC`;
     db.all(sql, [userId], (err, rows) => {
       if (err) reject(err);
-      else resolve(rows.map(rowToMatch));
+      else resolve(rows.map(row => {
+        const match = rowToMatch(row);
+        match.tournamentCode = row.tournamentCode;
+        return match;
+      }));
     });
   });
 };

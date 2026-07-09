@@ -55,7 +55,7 @@
 - GET `/api/matches`
   - description: returns the match history of the authenticated user.
   - authentication: required
-  - body response: array of `{ id, difficulty, gridSize, torpedoes, torpedoesLeft, status, startedAt, endedAt }`
+  - body response: array of `{ id, tournamentCode, difficulty, gridSize, torpedoes, torpedoesLeft, status, startedAt, endedAt }`
   - **Success**: `200 OK` – returns the list of matches
   - **Error**:
     - `401 Unauthorized` – user not authenticated
